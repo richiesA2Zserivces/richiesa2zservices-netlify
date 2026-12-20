@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Invoice — Richie's A2Z Services</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brand-red: #DC2626;
+    --brand-dark: #1a1a1a;
+    --brand-blue: #1e40af;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --soft: #f9fafb;
+    --warning: #d97706;
+  }
+
+  html, body {
+    background: #f3f4f6;
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    padding: 24px 16px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  /* ────── Toolbar (hidden in print) ────── */
+  .print-bar {
+    width: 100%;
+    max-width: 816px;
+    margin: 0 auto 16px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .url-display {
+    flex: 1;
+    min-width: 240px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    overflow: hidden;
+    user-select: all;
+    transition: border-color .15s;
+  }
+  .url-display:hover { border-color: var(--brand-red); color: var(--text); }
+  .url-display svg { flex-shrink: 0; }
+  .url-display span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .btn {
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-copy {
+    background: #fff;
+    color: var(--text);
+    border-color: var(--border);
+  }
+  .btn-copy:hover { background: var(--soft); }
+  .btn-print {
+    background: var(--brand-red);
+    color: #fff;
+  }
+  .btn-print:hover { background: #b91c1c; }
+
+  /* ────── Page ────── */
+  .invoice-page {
+    width: 816px;          /* 8.5in @ 96dpi (Letter) */
+    height: 1056px;        /* 11in  @ 96dpi (Letter) */
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(0,0,0,.08);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .inv-scaler {
+    width: 100%;
+    min-height: 1056px;
+    display: flex;
+    flex-direction: column;
+    transform-origin: top left;
+  }
+
+  /* ────── Header strip ────── */
+  .inv-top-strip {
+    height: 8px;
+    background: linear-gradient(90deg, var(--brand-red) 0%, #b91c1c 50%, var(--brand-dark) 100%);
+  }
+
+  .inv-body {
+    flex: 1;
+    padding: 36px 56px 28px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ────── Brand block ────── */
+  .brand-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .brand-logo {
+    width: 280px;
+    max-width: 60%;
+    height: auto;
+    margin-bottom: 8px;
+  }
+  .brand-logo-fallback {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 22px;
+    background: var(--brand-dark);
+    border-radius: 12px;
+    border: 3px solid #d1d5db;
+  }
+  .brand-logo-fallback .lf-mark {
+    width: 38px; height: 38px;
+    background: var(--brand-red);
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 22px;
+  }
+  .brand-logo-fallback .lf-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+  .brand-logo-fallback .lf-text .lf-1 {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    color: #fbbf24;
+    font-size: 22px;
+    letter-spacing: 1px;
+  }
+  .brand-logo-fallback .lf-text .lf-2 {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    color: #fff;
+    font-size: 16px;
+    letter-spacing: 1.5px;
+    margin-top: 4px;
+  }
+
+  .invoice-title {
+    color: var(--brand-blue);
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 4px;
+    margin-bottom: 24px;
+  }
+
+  /* ────── Info rows ────── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 32px;
+    margin-bottom: 24px;
+  }
+  .info-block { font-size: 13px; line-height: 1.55; color: var(--text); }
+  .info-block p { margin: 0; }
+  .info-block .info-label { font-weight: 600; }
+  .info-block .info-muted { color: var(--muted); }
+
+  /* ────── Items table ────── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+    margin-bottom: 8px;
+  }
+  thead th {
+    text-align: left;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text);
+    padding: 12px 10px;
+    border-bottom: 2px solid #d1d5db;
+    background: transparent;
+  }
+  thead th.num { text-align: right; }
+  tbody td {
+    padding: 12px 10px;
+    font-size: 13px;
+    color: var(--text);
+    border-bottom: 1px solid #f1f3f5;
+    vertical-align: top;
+  }
+  tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: 1px solid #d1d5db; }
+
+  th.col-no, td.col-no { width: 44px; }
+  th.col-qty, td.col-qty { width: 60px; text-align: right; }
+  th.col-rate, td.col-rate { width: 90px; }
+  th.col-gst, td.col-gst { width: 90px; }
+  th.col-total, td.col-total { width: 100px; }
+
+  /* ────── Totals ────── */
+  .totals {
+    margin-top: 4px;
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .totals tr td {
+    padding: 9px 10px;
+    font-size: 13px;
+    border-bottom: 1px solid #f1f3f5;
+  }
+  .totals tr td:first-child {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .totals tr td:last-child {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .totals tr.discount td:last-child { color: #059669; font-weight: 600; }
+  .totals tr.grand td {
+    border-top: 2px solid var(--brand-dark);
+    border-bottom: none;
+    font-weight: 800;
+    font-size: 15px;
+    padding-top: 14px;
+    padding-bottom: 4px;
+    color: var(--brand-dark);
+  }
+  .totals tr.grand td:last-child { color: var(--brand-red); font-size: 17px; }
+
+  /* ────── Footer ────── */
+  .inv-footer {
+    margin-top: auto;
+    text-align: center;
+    padding: 20px 0 4px;
+    color: var(--text);
+    font-size: 14px;
+    border-top: 1px dashed var(--border);
+  }
+  .inv-footer .thanks-brand {
+    font-weight: 700;
+    color: var(--brand-red);
+    letter-spacing: 1px;
+  }
+  .inv-footer .small {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  /* ────── Warnings on missing data ────── */
+  .warn { color: var(--warning); font-weight: 600; }
+
+  /* ────── Print ────── */
+  @page { size: letter; margin: 0; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .print-bar { display: none !important; }
+    .invoice-page {
+      width: 100%;
+      height: 100vh;
+      box-shadow: none;
+      overflow: hidden;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Toolbar (hidden in print) -->
+<div class="print-bar">
+  <div class="url-display" id="url-display" onclick="copyLink()" title="Click to copy link">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    <span id="url-text">loading…</span>
+  </div>
+  <button class="btn btn-copy" onclick="copyLink()">Copy Link</button>
+  <button class="btn btn-print" onclick="window.print()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    Download / Print PDF
+  </button>
+</div>
+
+<!-- Invoice -->
+<div class="invoice-page">
+  <div class="inv-scaler">
+    <div class="inv-top-strip"></div>
+
+    <div class="inv-body">
+      <div class="brand-block">
+        <img id="brand-logo-img" class="brand-logo" alt="Richie's A2Z Services" onerror="document.getElementById('logo-fallback').style.display='inline-flex'; this.style.display='none';" />
+        <div class="brand-logo-fallback" id="logo-fallback" style="display:none;">
+          <span class="lf-mark">R</span>
+          <span class="lf-text">
+            <span class="lf-1">RICHIE'S</span>
+            <span class="lf-2">A2Z SERVICES</span>
+          </span>
+        </div>
+        <div class="invoice-title">INVOICE</div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-block">
+          <p><span class="info-label">Business Name:</span> Richie's A2Z Services</p>
+          <p><span class="info-label">Phone:</span> 99445 58781</p>
+          <p><span class="info-label">Email:</span> chellangolrich@gmail.com</p>
+          <p><span class="info-label">Address:</span> Krishnagiri, Tamil Nadu</p>
+        </div>
+        <div class="info-block">
+          <p><span class="info-label">Invoice Number:</span> <span id="inv-num">RZZ-001</span></p>
+          <p><span class="info-label">Invoice Date:</span> <span id="inv-date">05/04/2026</span></p>
+          <p><span class="info-label">Due Date:</span> <span id="due-date">05/04/2026</span></p>
+        </div>
+
+        <div class="info-block" style="grid-column: 1 / -1;">
+          <p class="info-label" style="margin-bottom: 4px;">Bill To:</p>
+          <p id="client-name">Mr. Murugan</p>
+          <p>Phone: <span id="client-phone">094435 99279</span></p>
+          <p>Address: <span id="client-address">15A Shanthi Nagar, Krishnagiri</span></p>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th class="col-no">S.No</th>
+            <th>Service</th>
+            <th class="col-qty">Qty</th>
+            <th class="col-rate num">Rate ₹</th>
+            <th class="col-gst num">GST 18% ₹</th>
+            <th class="col-total num">Total ₹</th>
+          </tr>
+        </thead>
+        <tbody id="items-body">
+          <!-- Filled by JS -->
+        </tbody>
+      </table>
+
+      <table class="totals">
+        <tr>
+          <td>Subtotal</td>
+          <td>₹ <span id="subtotal">0.00</span></td>
+        </tr>
+        <tr>
+          <td>GST Total (<span id="gst-rate-label">18</span>%)</td>
+          <td>₹ <span id="gst-total">0.00</span></td>
+        </tr>
+        <tr>
+          <td>Total Before Discount</td>
+          <td>₹ <span id="total-before">0.00</span></td>
+        </tr>
+        <tr class="discount" id="discount-row">
+          <td>Special Discount (<span id="discount-pct-label">10</span>%):</td>
+          <td>−₹ <span id="discount-amt">0.00</span></td>
+        </tr>
+        <tr class="grand">
+          <td>Grand Total</td>
+          <td>₹ <span id="grand-total">0.00</span></td>
+        </tr>
+      </table>
+
+      <div class="inv-footer">
+        Thank you for booking <span class="thanks-brand">RICHIE'S A2Z SERVICES</span>!
+        <div class="small">Krishnagiri, Tamil Nadu • +91 99445 58781 • richiesa2zservices.com</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ─────── Hardcoded seller info ───────
+  const LOGO_URL = 'logo.png'; // served from public/
+
+  // ─────── URL param helpers ───────
+  const params = new URLSearchParams(window.location.search);
+
+  function p(name, fallback) {
+    const v = params.get(name);
+    return (v && v.trim()) ? v.trim() : fallback;
+  }
+
+  function num(name, fallback) {
+    const v = params.get(name);
+    if (v == null || v.trim() === '') return fallback;
+    const n = parseFloat(v);
+    return isNaN(n) ? fallback : n;
+  }
+
+  function fmt(n) {
+    return Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // ─────── Set logo ───────
+  document.getElementById('brand-logo-img').src = LOGO_URL;
+
+  // ─────── Default sample data (matches Mr. Murugan invoice) ───────
+  const defaultItems = [
+    { name: 'Commode', qty: 1, rate: 2350 },
+    { name: 'White Cement', qty: 1, rate: 40 },
+    { name: 'Screw (8 pcs)', qty: 1, rate: 120 },
+    { name: 'Wooden Pieces', qty: 1, rate: 15 },
+    { name: 'Labour Service', qty: 1, rate: 1500 },
+  ];
+
+  // ─────── Parse items from URL ───────
+  // Format: items=name|qty|rate;name|qty|rate;...
+  // Each item separated by ';', fields separated by '|'
+  function parseItems() {
+    const raw = params.get('items');
+    if (!raw || !raw.trim()) return defaultItems;
+    return raw.split(';').map(part => {
+      const [name, qty, rate] = part.split('|');
+      return {
+        name: (name || 'Item').trim(),
+        qty: parseFloat(qty) || 1,
+        rate: parseFloat(rate) || 0,
+      };
+    }).filter(it => it.name);
+  }
+
+  // ─────── Get all values ───────
+  const invNum     = p('inv', 'RZZ-001');
+  const invDate    = p('date', '05/04/2026');
+  const dueDate    = p('due', invDate);
+  const clientName = p('client', 'Mr. Murugan');
+  const clientPhone = p('phone', '094435 99279');
+  const clientAddr = p('address', '15A Shanthi Nagar, Krishnagiri');
+  const gstRate    = num('gst', 18);
+  const discountPct = num('discount', 10);
+  const items      = parseItems();
+
+  // ─────── Render header data ───────
+  document.getElementById('inv-num').textContent = invNum;
+  document.getElementById('inv-date').textContent = invDate;
+  document.getElementById('due-date').textContent = dueDate;
+  document.getElementById('client-name').textContent = clientName;
+  document.getElementById('client-phone').textContent = clientPhone;
+  document.getElementById('client-address').textContent = clientAddr;
+  document.getElementById('gst-rate-label').textContent = gstRate;
+  document.getElementById('discount-pct-label').textContent = discountPct;
+
+
+  // ─────── Render items + totals ───────
+  let subtotal = 0;
+  let gstTotal = 0;
+  const tbody = document.getElementById('items-body');
+
+  items.forEach((it, idx) => {
+    const lineSub = it.qty * it.rate;
+    const lineGst = +(lineSub * gstRate / 100).toFixed(2);
+    const lineTotal = +(lineSub + lineGst).toFixed(2);
+    subtotal += lineSub;
+    gstTotal += lineGst;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="col-no">${idx + 1}</td>
+      <td>${escapeHtml(it.name)}</td>
+      <td class="col-qty num">${it.qty}</td>
+      <td class="col-rate num">${fmt(it.rate)}</td>
+      <td class="col-gst num">${fmt(lineGst)}</td>
+      <td class="col-total num">${fmt(lineTotal)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  const totalBefore = +(subtotal + gstTotal).toFixed(2);
+  const discountAmt = +(totalBefore * discountPct / 100).toFixed(2);
+  const grandTotal  = +(totalBefore - discountAmt).toFixed(2);
+
+  document.getElementById('subtotal').textContent = fmt(subtotal);
+  document.getElementById('gst-total').textContent = fmt(gstTotal);
+  document.getElementById('total-before').textContent = fmt(totalBefore);
+  document.getElementById('discount-amt').textContent = fmt(discountAmt);
+  document.getElementById('grand-total').textContent = fmt(grandTotal);
+
+  if (discountPct === 0) {
+    document.getElementById('discount-row').style.display = 'none';
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  }
+
+  // ─────── Toolbar URL display + copy ───────
+  document.getElementById('url-text').textContent = window.location.href;
+
+  function copyLink() {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+      const btn = document.querySelector('.btn-copy');
+      if (!btn) return;
+      const original = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = original; }, 1500);
+    });
+  }
+  window.copyLink = copyLink;
+
+  // ─────── Auto-scale to fit one page ───────
+  function scaleToFit() {
+    const page = document.querySelector('.invoice-page');
+    const scaler = document.querySelector('.inv-scaler');
+    if (!page || !scaler) return;
+    scaler.style.transform = 'none';
+    scaler.style.width = '100%';
+    const pageH = page.clientHeight;
+    const contentH = scaler.scrollHeight;
+    if (contentH > pageH) {
+      const scale = pageH / contentH;
+      scaler.style.transformOrigin = 'top left';
+      scaler.style.transform = `scale(${scale})`;
+      scaler.style.width = `${100 / scale}%`;
+    }
+  }
+
+  scaleToFit();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(scaleToFit);
+  }
+  window.addEventListener('resize', scaleToFit);
+  setTimeout(scaleToFit, 300);
+  setTimeout(scaleToFit, 1000);
+</script>
+
+</body>
+</html>

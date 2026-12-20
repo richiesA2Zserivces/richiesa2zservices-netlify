@@ -1,0 +1,40 @@
+{
+  "name": "Richie's A2Z Services",
+  "short_name": "Richie's A2Z",
+  "description": "Krishnagiri's trusted multi-service provider — mobile repair, towing, cleaning, legal help, websites & painting. Call 9944558781.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#DC2626",
+  "orientation": "portrait-primary",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "lifestyle"],
+  "shortcuts": [
+    {
+      "name": "Book a Service",
+      "short_name": "Book",
+      "url": "/booking",
+      "description": "Book a service online"
+    },
+    {
+      "name": "Call Now",
+      "short_name": "Call",
+      "url": "tel:9944558781",
+      "description": "Call Richie's A2Z Services"
+    }
+  ]
+}
